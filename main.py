@@ -11,6 +11,13 @@ def main():
 
     client = genai.Client(api_key=api_key)
     resp = client.models.generate_content(model="gemini-2.5-flash", contents="Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum.")
+  
+    if resp.usage_metadata == None:
+       raise RuntimeError("Failed API request!")
+       
+    # Token usage metrics 
+    print(f"Prompt tokens: {resp.usage_metadata.prompt_token_count}")
+    print(f"Response tokens: {resp.usage_metadata.candidates_token_count}")
 
     print(resp.text)
 
