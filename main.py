@@ -9,7 +9,7 @@ from google.genai import types
 def main():
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
-    if api_key == None:
+    if api_key is None:
         raise Exception("API key (GEMINI_API_KEY) was not found")
 
     parser = argparse.ArgumentParser(description="Chatbot")
@@ -25,7 +25,7 @@ def main():
         contents=messages,
     )
 
-    if resp.usage_metadata == None:
+    if resp.usage_metadata is None:
         raise RuntimeError("Failed API request!")
         
     if args.verbose:
