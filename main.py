@@ -1,5 +1,6 @@
 import argparse
 import os
+import config
 
 from dotenv import load_dotenv
 from google import genai
@@ -23,6 +24,7 @@ def main():
     resp = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=messages,
+        config=types.GenerateContentConfig(system_instruction=config.system_prompt, temperature=0),
     )
 
     if resp.usage_metadata is None:
