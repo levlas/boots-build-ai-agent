@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-from call_functions import available_functions
+import call_functions as calls
 
 
 def main():
@@ -28,7 +28,7 @@ def main():
         contents=messages,
         config=types.GenerateContentConfig(
             system_instruction=config.system_prompt,
-            tools=[available_functions],
+            tools=[calls.available_functions],
             temperature=0
         )
     )
@@ -40,10 +40,27 @@ def main():
         print(f"User prompt: {args.user_prompt}")
         print(f"Prompt tokens: {resp.usage_metadata.prompt_token_count}")
         print(f"Response tokens: {resp.usage_metadata.candidates_token_count}")
+        
 
     if resp.function_calls:
+        function_call_results_parts = list()
+        
         for function_call in resp.function_calls:
             print(f"Calling function: {function_call.name}({function_call.args})")
+            
+            function_call_result = calls.call_function(function_call)
+            # Checking the result for problems
+            if not function_call_result.parts:
+                raise Exception(f"There are no parts after calling {function_call.name}")
+            if not function_call_result.parts[0].function_response:
+                raise Exception(f"function_response of {function_call.name} is empty")
+            if not function_call_result.parts[0].function_response.response:
+                raise Exception(f"function_response.response of {function_call.name} is empty")
+            function_call_results_parts.append(function_call_result.parts[0])
+            
+            if args.verbose:
+                print(f"-> {function_call_result.parts[0].function_response.response}")
+            
     else:
         print(resp.text)
 
